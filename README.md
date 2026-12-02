@@ -113,7 +113,7 @@ This is the cumulant generating function of $d$ under $p_{T'}$ (with the mean re
 
 $$\mathrm{KL} = \frac{r^2}{2} \mathrm{Var}_{p_{T'}}[d] + \frac{r^3}{6} \kappa_3 + \frac{r^4}{24} \kappa_4 + \dots$$
 
-The **theoretical prediction** we test is the leading term: $\frac{1}{2} \mathrm{Var}_{p_{T'}}[r \cdot d]$. Notice that $r$ enters twice: directly as a multiplier, and indirectly through $T'$ in the weighting distribution $p_{T'}$.
+The **theoretical prediction** we test is the leading term: $`\frac{1}{2} \mathrm{Var}_{p_{T'}}[r \cdot d]`$. Notice that $r$ enters twice: directly as a multiplier, and indirectly through $T'$ in the weighting distribution $p_{T'}$.
 
 ### 4.5 Metrics
 
@@ -330,9 +330,9 @@ Tabular model, $\alpha = 1, N = 10^3$. Heating from $T_0 = 0.5$ to $T' = 2$ give
 
 Added after the main study (`run_symmetry.py`; results in `sym_a_summary.csv` and `sym_b_summary.csv`). It was run once, and none of its results were used to adjust the design. Medians over 20 seeds; $N \in \{10^3, 10^5, \infty\}$; $T_0 \in \{0.5, 1, 2, 4\}$.
 
-**Method.** A symmetric MLP averages the network's logit over a symmetry group's orbit, $\ell(s) = \frac{1}{|G|} \sum_g \ell_\theta(g \cdot s)$, making it exactly invariant. We test four groups: $Z_2$ (global spin flip), $T$ (10 ring translations), $Z_2 \times T$ (20 elements), and $Z_2 \times D_{10}$ (spin flip, translations, and reflection; 40 elements), using the same MLP architecture and training budget as Section 4.3B.
+**Method.** A symmetric MLP averages the network's logit over a symmetry group's orbit, $`\ell(s) = \frac{1}{|G|} \sum_g \ell_\theta(g \cdot s)`$, making it exactly invariant. We test four groups: $Z_2$ (global spin flip), $T$ (10 ring translations), $`Z_2 \times T`$ (20 elements), and $`Z_2 \times D_{10}`$ (spin flip, translations, and reflection; 40 elements), using the same MLP architecture and training budget as Section 4.3B.
 
-Part B modifies the true energy by adding $ -K \sum \sigma*i \sigma*{i+1} \sigma*{i+2}$ ("triple", which breaks spin-flip symmetry) or $-K \sum \sigma_i \sigma*{i+1} \sigma*{i+2} \sigma*{i+3}$ ("quad", which preserves it), with $K \in \{0.1, 0.3, 0.6\}$. We also test `poly4`, a log-linear model with all 45 pair, 120 triple, and 210 quad terms (375 parameters total), using the same single pseudo-count as the pairwise model and no other regularization.
+Part B modifies the true energy by adding $`-K \sum \sigma_i \sigma_{i+1} \sigma_{i+2}`$ ("triple", which breaks spin-flip symmetry) or $`-K \sum \sigma_i \sigma_{i+1} \sigma_{i+2} \sigma_{i+3}`$ ("quad", which preserves it), with $K \in \{0.1, 0.3, 0.6\}$. We also test `poly4`, a log-linear model with all 45 pair, 120 triple, and 210 quad terms (375 parameters total), using the same single pseudo-count as the pairwise model and no other regularization.
 
 ![Symmetric MLPs](figures/fig7_symmetric_mlp.png)
 
@@ -417,7 +417,7 @@ As $T' \to \infty$, both $p$ and $q$ approach the uniform distribution, so raw K
 
 ### 6.3 When the second-order formula works
 
-The second-order formula $\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]$ works well when $r \cdot d$ is small across the states that matter—mainly for the MLP below a predicted KL of $0.1$. Two failure modes show up in Figure 3:
+The second-order formula $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ works well when $r \cdot d$ is small across the states that matter—mainly for the MLP below a predicted KL of $0.1$. Two failure modes show up in Figure 3:
 
 - **Measured KL much higher than predicted.** A single state with tiny $p_{T'}$ but a large positive $r \cdot d$ barely moves the variance, yet can blow up the exponential average $\mathbb{E}[e^{rd}]$. A few such points push the linear $R^2$ near zero, while the log-log fit (which weights by ratio) remains informative.
 - **Measured KL lower than predicted at large values.** For a fixed $p_{T'}$, $\log \mathbb{E}[e^{rd}]$ eventually grows linearly in $r$ rather than as $r^2$.
