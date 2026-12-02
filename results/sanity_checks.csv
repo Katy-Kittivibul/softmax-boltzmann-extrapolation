@@ -1,0 +1,61 @@
+check,value,status
+ising: max |sum p - 1|,3.10862e-15,PASS
+box: max |sum p - 1|,5.55112e-16,PASS
+max |log Z - brute force|,8.88178e-16,PASS
+max |log Z - transfer matrix|,1.77636e-15,PASS
+tabular T0=0.5: |KL(T'=T0) - training KL|,4.44089e-16,PASS
+MLP T0=0.5: |KL(T'=T0) - training KL|,1.51268e-15,PASS
+tabular T0=1.0: |KL(T'=T0) - training KL|,6.66134e-16,PASS
+MLP T0=1.0: |KL(T'=T0) - training KL|,1.72085e-15,PASS
+tabular T0=2.0: |KL(T'=T0) - training KL|,2.77556e-16,PASS
+MLP T0=2.0: |KL(T'=T0) - training KL|,3.55271e-15,PASS
+tabular T0=4.0: |KL(T'=T0) - training KL|,2.77556e-16,PASS
+MLP T0=4.0: |KL(T'=T0) - training KL|,2.66454e-15,PASS
+pairwise T0=0.5: |KL(T'=T0) - training KL|,2.38698e-15,PASS
+"pairwise T0=0.5: max |gradient|, N=1000",9.30456e-12,PASS
+pairwise T0=0.5: spin-flip symmetry,0,PASS
+pairwise T0=0.5: max |J - true J| on exact p,6.22613e-13,PASS
+pairwise T0=1.0: |KL(T'=T0) - training KL|,9.88792e-16,PASS
+"pairwise T0=1.0: max |gradient|, N=1000",8.28004e-12,PASS
+pairwise T0=1.0: spin-flip symmetry,0,PASS
+pairwise T0=1.0: max |J - true J| on exact p,3.48742e-12,PASS
+pairwise T0=2.0: |KL(T'=T0) - training KL|,1.75207e-15,PASS
+"pairwise T0=2.0: max |gradient|, N=1000",7.47025e-12,PASS
+pairwise T0=2.0: spin-flip symmetry,0,PASS
+pairwise T0=2.0: max |J - true J| on exact p,5.21805e-15,PASS
+pairwise T0=4.0: |KL(T'=T0) - training KL|,1.21778e-15,PASS
+"pairwise T0=4.0: max |gradient|, N=1000",8.77375e-13,PASS
+pairwise T0=4.0: spin-flip symmetry,0,PASS
+pairwise T0=4.0: max |J - true J| on exact p,2.88658e-15,PASS
+cumulant identity T'=0.3,3.2474e-15,PASS
+perfect logits give KL=0 at T'=0.3,0,PASS
+cumulant identity T'=1.0,8.67362e-17,PASS
+perfect logits give KL=0 at T'=1.0,0,PASS
+cumulant identity T'=5.0,2.04697e-16,PASS
+perfect logits give KL=0 at T'=5.0,6.68519e-16,PASS
+tabular T0=0.5: median KL at N=1e7,7.66147e-05,PASS
+tabular T0=0.5: median KL on exact p,-4.37475e-16,PASS
+mlp T0=0.5: median KL at N=1e7,0.00187728,PASS
+mlp T0=0.5: median KL on exact p,0.00191275,PASS
+pairwise T0=0.5: median KL at N=1e7,2.30124e-06,PASS
+pairwise T0=0.5: median KL on exact p,-3.22838e-16,PASS
+tabular T0=1.0: median KL at N=1e7,5.24187e-05,PASS
+tabular T0=1.0: median KL on exact p,-1.17115e-16,PASS
+mlp T0=1.0: median KL at N=1e7,0.000654958,PASS
+mlp T0=1.0: median KL on exact p,0.000638148,PASS
+pairwise T0=1.0: median KL at N=1e7,2.25105e-06,PASS
+pairwise T0=1.0: median KL on exact p,-1.40035e-16,PASS
+tabular T0=2.0: median KL at N=1e7,5.0231e-05,PASS
+tabular T0=2.0: median KL on exact p,8.46706e-16,PASS
+mlp T0=2.0: median KL at N=1e7,0.000129388,PASS
+mlp T0=2.0: median KL on exact p,0.000108264,PASS
+pairwise T0=2.0: median KL at N=1e7,2.11499e-06,PASS
+pairwise T0=2.0: median KL on exact p,4.76331e-16,PASS
+tabular T0=4.0: median KL at N=1e7,5.14477e-05,PASS
+tabular T0=4.0: median KL on exact p,0,PASS
+mlp T0=4.0: median KL at N=1e7,4.7354e-05,PASS
+mlp T0=4.0: median KL on exact p,2.4206e-05,PASS
+pairwise T0=4.0: median KL at N=1e7,2.10363e-06,PASS
+pairwise T0=4.0: median KL on exact p,-3.63059e-16,PASS
+"same seed, same counts",0,PASS
+"same seed, same MLP logits",0,PASS
