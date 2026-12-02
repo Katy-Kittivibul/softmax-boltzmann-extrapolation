@@ -91,7 +91,7 @@ using full-batch Adam for 1,500 steps, cosine learning-rate decay from $0.02$, a
 
 **C. Pairwise.** One coupling parameter for every pair of spins (45 parameters total):
 
-$$\ell_J(s) = \sum_{i<j} J_{ij} \sigma_i \sigma_j.$$
+$$\ell_J(s) = \sum_{i \lt j} J_{ij} \sigma_i \sigma_j.$$
 
 This is a Boltzmann machine with no hidden units [1]. It can represent the true energy exactly ($J_{ij} = 1/T_0$ for ring neighbors and $0$ otherwise), though it is not told which pairs are neighbors. It is also symmetric under flipping all spins. Its loss is convex and solved via damped Newton iteration. Because unregularized couplings can diverge with little cold data, we add **one pseudo-count in total**, spread evenly across all 1,024 states (and none when training on exact probabilities). This is much lighter smoothing than the tabular $\alpha = 1$, which adds 1,024 pseudo-counts (see Section 5.9).
 
