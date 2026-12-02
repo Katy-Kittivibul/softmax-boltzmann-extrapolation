@@ -26,7 +26,7 @@ $$\mathrm{softmax}\left(\ell \cdot \frac{T_0}{T'}\right) = p_{T'}.$$
 
 In principle, samples from a single temperature should tell us about the system at _every_ temperature. In practice, however, learned logits are never exact: training data are finite, some states never appear in the samples, and the model has a limited training budget.
 
-This project studies **what happens to those errors when we change the temperature**. Because the main system is small (1,024 states), we can compute every probability, partition function, and error exactly—so the only errors are from the learned model itself.
+This project studies **what happens to those errors when we change the temperature**. Because the main system is small (1,024 states), we can compute every probability, partition function, and error exactly, so the only errors are from the learned model itself.
 
 ## 2 Research questions
 
@@ -37,7 +37,7 @@ This project studies **what happens to those errors when we change the temperatu
 5. **Remedy (stretch goal).** Does training on two temperatures fix extrapolation?
 6. **Model structure (added later).** Does building the pairwise form of the energy into the model help?
 7. **Symmetry vs. interaction order (added last).** How much of the pairwise model's advantage comes just from spin-flip and translation symmetry? (Sections 5.11, 5.12)
-8. **Misspecification (added last).** What happens when the true energy includes terms the model cannot represent—such as 3-spin or 4-spin interactions in 1D, or 2D Ising lattices? (Sections 5.11, 5.12)
+8. **Misspecification (added last).** What happens when the true energy includes terms the model cannot represent, such as 3-spin or 4-spin interactions in 1D, or 2D Ising lattices? (Sections 5.11, 5.12)
 
 **Initial hypothesis (stated before the experiments).** Since the rescaling factor is $`r = T_0/T'`$, logit errors get multiplied by $r$. Extrapolating to colder temperatures ($`r > 1`$) should therefore be worse than extrapolating to hotter ones ($`r < 1`$).
 
@@ -49,13 +49,13 @@ Questions 7 and 8 were added after all earlier results were known and had no wri
 
 This is a short, selective overview to put the question in context, rather than a systematic survey. It is based on abstracts and bibliographic records rather than a deep reading of every paper.
 
-**Softmax and temperature in machine learning.** Boltzmann machines define a network's probability distribution using an energy function learned from data [1]. Later, temperature became a practical knob for softmax outputs: knowledge distillation raises $\tau$ to soften a teacher model's probabilities [2], and _temperature scaling_ fits a single scalar after training to calibrate classifiers [3]. In both cases, $\tau$ is a tuning parameter—there is no true physical energy or ground-truth distribution at the new temperature to compare against.
+**Softmax and temperature in machine learning.** Boltzmann machines define a network's probability distribution using an energy function learned from data [1]. Later, temperature became a practical knob for softmax outputs: knowledge distillation raises $\tau$ to soften a teacher model's probabilities [2], and _temperature scaling_ fits a single scalar after training to calibrate classifiers [3]. In both cases, $\tau$ is a tuning parameter: there is no true physical energy or ground-truth distribution at the new temperature to compare against.
 
 **Reweighting in statistical physics.** Moving between temperatures is well studied when the energy function is _known_. Zwanzig wrote the free energy as a perturbation series around a reference system [4]. Histogram reweighting uses a simulation at one condition to estimate observables nearby [5], and MBAR combines samples from multiple equilibrium states with optimal weights [6]. Our problem is different because the energy itself must be learned from samples.
 
 **Learning Boltzmann distributions.** Restricted Boltzmann machines (RBMs) have been trained on Ising configurations at different temperatures to reproduce thermodynamic observables [7], and the effect of network depth on learning the 2D Ising model has been studied near criticality [8]. Other approaches start from a known energy: variational autoregressive networks solve statistical-mechanics problems without training data [9], and Boltzmann generators train invertible networks to sample equilibrium states [10].
 
-**Transfer across temperatures.** Temperature-steerable flows build temperature dependence directly into a generative model so one model covers a family of thermodynamic states [11]. Diffusion models have also been paired with replica-exchange molecular dynamics—treating temperature as a random variable—to generate samples across temperatures [12].
+**Transfer across temperatures.** Temperature-steerable flows build temperature dependence directly into a generative model so one model covers a family of thermodynamic states [11]. Diffusion models have also been paired with replica-exchange molecular dynamics (treating temperature as a random variable) to generate samples across temperatures [12].
 
 **Where this project fits.** This project isolates the simplest version of the temperature-transfer problem: a small discrete system, generic or minimally constrained models, plain logit rescaling, and an exact ground-truth reference. A brief search did not turn up a study of this exact setup, though that search was not exhaustive and no novelty is claimed.
 
@@ -198,7 +198,7 @@ _Figure 1. Median KL for each training temperature (rows) and target temperature
 - More data reduces the error. At $N = 100$ and $1,000$, KL is often already large even at $`T' = T_0`$.
 - The lowest error is often _not_ at the training temperature $`T_0`$. For cold training ($`T_0 = 0.5, 1`$), the error is actually smaller at even colder $T'$.
 - Even with exact probabilities ($N = \infty$), an MLP trained at $`T_0 = 0.5`$ has KL $0.0012$ at $T' = 0.5$, but jumps to $0.16$ at $T' = 1$ and $0.26$ at $T' = 2$.
-- Without smoothing ($\alpha = 0$), the tabular KL is infinite whenever any state goes unseen—which happens in every configuration except $`T_0 = 4, N = 10^5`$. Total variation stays finite (`e1_summary.csv`).
+- Without smoothing ($\alpha = 0$), the tabular KL is infinite whenever any state goes unseen, which happens in every configuration except $`T_0 = 4, N = 10^5`$. Total variation stays finite (`e1_summary.csv`).
 
 Thermodynamic errors at $N = 10^5$ (median absolute error):
 
@@ -298,7 +298,7 @@ Median KL at $`T_0 = 0.5, N = 10^5, T' = 1`$:
 
 At $`T_0 = 4, N = 10^3`$, training the MLP longer actually hurts the fit at $`T_0`$ due to overfitting: KL rises from $1.0$ (500 steps) to $1.6$ (1,500) and $2.2$ (5,000).
 
-For the pairwise model, results barely change between $0.01$ and $10$ pseudo-counts—except with scarce cold data: at $`T_0 = 0.5, N = 10^3, T' = 1`$, KL is $0.97$ with $0.01$ pseudo-counts versus $0.30$ with $1$.
+For the pairwise model, results barely change between $0.01$ and $10$ pseudo-counts, except with scarce cold data: at $`T_0 = 0.5, N = 10^3, T' = 1`$, KL is $0.97$ with $0.01$ pseudo-counts versus $0.30$ with $1$.
 
 ### 5.9 Comparing the three models
 
@@ -362,7 +362,7 @@ _Figure 8. Median KL at $`T' = T_0 = 2`$ against perturbation strength $K$, for 
 
 - Models with built-in spin-flip symmetry (pairwise, $`\text{MLP} + Z_2 \times T`$) get stuck at $`\mathrm{KL} \approx 0.69 = \ln 2`$ at $`T' = T_0/2`$ for $`T_0 = 0.5`$ and every $K$, and for $K = 0.6$ at $`T_0 = 2`$, even at $N = \infty$. Because the true system now has only one ground state, spin-flip-symmetric models are forced to split probability 50/50 between all-up and all-down.
 - The translation-only MLP was the best or near-best in most cells shown (though at $`N = 10^3, T_0 = 2, K = 0.1`$, the pairwise model is lower when heating: $`1.3 \times 10^{-2}`$ vs. $`6.4 \times 10^{-2}`$). At $`N = 10^5, T_0 = 2, K = 0.6`$, its KL at $`T_0`$ is $`3.6 \times 10^{-4}`$, compared to $0.53$ for the pairwise model.
-- `poly4` is exact at $N = \infty$, but overfits badly at $N = 10^3$—worse than the translation-only MLP ($`T_0 = 0.5, K = 0.1`$: KL $1.9$ at $`T_0`$ and $35$ at $`2 \cdot T_0`$).
+- `poly4` is exact at $N = \infty$, but overfits badly at $N = 10^3$ (worse than the translation-only MLP: $`T_0 = 0.5, K = 0.1`$ gives KL $1.9$ at $`T_0`$ and $35$ at $`2 \cdot T_0`$).
 
 **Part B, quad term (preserves spin-flip symmetry).** Pairwise and $`Z_2 \times T`$ MLP, KL at $`T_0 = 2`$ unless stated:
 
@@ -417,7 +417,7 @@ As $T' \to \infty$, both $p$ and $q$ approach the uniform distribution, so raw K
 
 ### 6.3 When the second-order formula works
 
-The second-order formula $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ works well when $r \cdot d$ is small across the states that matter—mainly for the MLP below a predicted KL of $0.1$. Two failure modes show up in Figure 3:
+The second-order formula $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ works well when $r \cdot d$ is small across the states that matter, mainly for the MLP below a predicted KL of $0.1$. Two failure modes show up in Figure 3:
 
 - **Measured KL much higher than predicted.** A single state with tiny $`p_{T'}`$ but a large positive $r \cdot d$ barely moves the variance, yet can blow up the exponential average $`\mathbb{E}[e^{rd}]`$. A few such points push the linear $R^2$ near zero, while the log-log fit (which weights by ratio) remains informative.
 - **Measured KL lower than predicted at large values.** For a fixed $`p_{T'}`$, $`\log \mathbb{E}[e^{rd}]`$ eventually grows linearly in $r$ rather than as $r^2$.
@@ -434,7 +434,7 @@ This estimate was derived during write-up and checked against the saved $T' = 0.
 
 Pooling samples from two temperatures is misspecified: a mixture of two Boltzmann distributions is not itself a Boltzmann distribution for this system, so more data cannot fix the error.
 
-Temperature-aware training avoids that bias and protects against picking a bad single temperature, yet a well-chosen intermediate temperature usually performs just as well or better—even for the correctly specified pairwise model. One likely reason (not directly tested here) is that a single well-placed temperature gives more information per sample about the couplings than splitting the budget with a less informative temperature. In practice, of course, the best single temperature is not known in advance. For the tabular model, smoothing the cold dataset gives its unseen high-energy states more weight than the hot data support, explaining the poor equal-split result.
+Temperature-aware training avoids that bias and protects against picking a bad single temperature, yet a well-chosen intermediate temperature usually performs just as well or better, even for the correctly specified pairwise model. One likely reason (not directly tested here) is that a single well-placed temperature gives more information per sample about the couplings than splitting the budget with a less informative temperature. In practice, of course, the best single temperature is not known in advance. For the tabular model, smoothing the cold dataset gives its unseen high-energy states more weight than the hot data support, explaining the poor equal-split result.
 
 ### 6.6 Model structure
 
@@ -448,7 +448,7 @@ Three caveats are important:
 
 Smoothing also matters: with heavy smoothing, the pairwise model's advantage over tabular shrinks and can even reverse. Structure helps most when the data are allowed to determine the couplings.
 
-In short: temperature rescaling is only as reliable as the model's estimate of energy differences among the states that matter at $T'$—including states with little or no training data.
+In short: temperature rescaling is only as reliable as the model's estimate of energy differences among the states that matter at $T'$, including states with little or no training data.
 
 ### 6.7 Limitations
 
@@ -464,7 +464,7 @@ In short: temperature rescaling is only as reliable as the model's estimate of e
 
 ## 7 Conclusion
 
-Rescaling logits by $`T_0/T'`$ is exact for a perfect model, but a good fit at $`T_0`$ does not guarantee good predictions at $T'$. Our initial hypothesis—that extrapolating colder is always worse—does not hold in general: in raw KL, the harder direction depends on $`T_0`$ for all three models (heating is worse after cold training; cooling is worse after hot training). The second-order formula $`\frac{1}{2}\mathrm{Var}[r \cdot d]`$ predicts KL well when errors are small, but misses rare states with large errors.
+Rescaling logits by $`T_0/T'`$ is exact for a perfect model, but a good fit at $`T_0`$ does not guarantee good predictions at $T'$. Our initial hypothesis (that extrapolating colder is always worse) does not hold in general: in raw KL, the harder direction depends on $`T_0`$ for all three models (heating is worse after cold training; cooling is worse after hot training). The second-order formula $`\frac{1}{2}\mathrm{Var}[r \cdot d]`$ predicts KL well when errors are small, but misses rare states with large errors.
 
 A lightly smoothed pairwise model containing the true energy beat the tabular and plain MLP models at every finite-data grid point, though it still degraded when heated from limited cold data. Follow-up tests (Sections 5.11, 5.12) showed that much of this advantage came from symmetry: an MLP made invariant to spin flips and translations closed most of the gap and even beat the pairwise model in some cases ($3 \times 3$ lattice, 1D chain at cold $`T_0`$), while the pairwise model stayed ahead on the $4 \times 4$ lattice and after hot training. When the true Hamiltonian is changed, a wrong structural assumption costs more than the variance it saves: a 3-spin term causes spin-flip-invariant models to fail at low $T'$ ($`\mathrm{KL} \approx \ln 2`$, independent of $N$), and a 4-spin term leaves the pairwise model with a bias floor that does not shrink with $N$. Finally, in the settings tested, training on two temperatures was no reliable substitute for a single well-chosen temperature.
 
