@@ -1,29 +1,38 @@
 # Does softmax temperature match physical temperature?
 
-In statistical physics, a system at temperature $T$ follows the Boltzmann distribution $`p_T(s) \propto e^{-E(s)/T}`$. In machine learning, rescaling a model's learned logits $\ell$ from training temperature $`T_0`$ to target temperature $T'$ via $`\mathrm{softmax}(\ell \cdot T_0 / T')`$ should reproduce $`p_{T'}`$ exactly if the model is perfect.
+## Why we did this project
 
-This project uses exact enumeration on small discrete systems (1D and 2D Ising models, plus a particle-in-a-box system) to measure what actually happens when finite data, unseen states, model capacity, and symmetry enter the picture.
+On paper, the **Boltzmann distribution** from physics and the **softmax function** from machine learning look almost identical:
+
+- **Physics (Boltzmann):** $`p_T(s) \propto e^{-E(s)/T}`$
+- **Machine learning (softmax):** $`q_\tau(s) \propto e^{\ell(s)/\tau}`$
+
+Because both divide by a "temperature" parameter, it is tempting to treat ML softmax temperature as if it works just like physical temperature. If a model learns a system at one temperature $`T_0`$, rescaling its logits $\ell$ by $`T_0 / T'`$ should reproduce the true physical distribution $`p_{T'}`$ at any other temperature $T'$.
+
+In practice, however, the two are fundamentally different:
+
+- In physics, the energy $E(s)$ is a **fixed, real property** of every state, even states you have never observed.
+- In machine learning, the logits $\ell(s)$ are **learned guesses** fitted from finite samples at $`T_0`$. Rare or unseen states barely affect the training loss, so their logits can be wildly wrong.
+
+This project asks a simple question: **When does a learned softmax model actually behave like a real physical Boltzmann distribution when you change the temperature?** To answer this cleanly without sampling approximations, we enumerate every state exactly on small 1D and 2D Ising models (plus a particle-in-a-box system) and compare tabular, neural network (MLP), and physics-structured (pairwise) models.
 
 ![Model comparison](figures/fig6_model_comparison.png)
 
-_Median KL divergence against target temperature $T'$ for tabular, MLP, and pairwise models (vertical line marks training temperature $`T_0`$)._
+_Median KL divergence against target temperature $`T'`$ for tabular, MLP, and pairwise models (vertical line marks training temperature $`T_0`$)._
 
-## Core takeaways
+## What we found
 
-- **Extrapolation asymmetry flips with $`T_0`$:** Cold training degrades when heated (because high-energy states were never seen), while hot training degrades when cooled (because noisy counts split probability unevenly across degenerate ground states).
-- **Second-order theory works for small errors:** The cumulant expansion $`\mathrm{KL} \approx \frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ (with $`r = T_0/T'`$) predicts KL accurately below $0.1$, but misses rare states with large positive logit errors.
-- **Model structure and symmetry dominate:** A lightly smoothed pairwise Boltzmann machine beats tabular and plain MLP models at every finite-data grid point (median $18\times$ over tabular, $22\times$ over MLP). Adding spin-flip and translation symmetry ($`Z_2 \times T`$) to the MLP closes most of the gap, unless the true Hamiltonian breaks that symmetry (such as a 3-spin term).
-- **Two training temperatures rarely beat one well-chosen temperature:** Splitting the sample budget across two temperatures avoids bad single-temperature choices, but a single intermediate temperature near the specific-heat peak ($T \approx 0.83$ in 1D) maximizes Fisher information per sample.
+- **Fitting $`T_0`$ well is not enough.** Even an MLP trained on exact probabilities at $`T_0 = 0.5`$ breaks when heated up (KL jumps from $0.0012$ at $T' = 0.5$ to $0.26$ at $T' = 2$), because states with tiny probability at $`T_0`$ were never properly constrained.
+- **Which direction is worse depends on $`T_0`$.** You might expect cooling ($`r = T_0/T' > 1`$) to always be worse because it scales up logit errors. Instead, cold training fails when heated (unseen high-energy states), and hot training fails when cooled (noisy counts split probability unevenly between ground states). In raw KL, cooling was worse in 41% (tabular), 37% (MLP), and 48% (pairwise) of paired runs (never worse at $`T_0 = 0.5`$, always worse at $`T_0 = 4`$). Relative to a uniform guess at $T'$, heating was worse in at least 98% of runs.
+- **A second-order formula predicts small errors well.** Below a predicted KL of $0.1$, $`\mathrm{KL} \approx \frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ matched measured KL within $\pm 25\%$ in 85% of MLP runs (log-log $R^2 = 0.98$), 84% of pairwise runs ($R^2 = 0.92$), and 71% of tabular runs ($R^2 = 0.73$). Above $0.1$, rare states with large positive errors break the approximation.
+- **Physical structure and symmetry make the biggest difference.** A lightly smoothed pairwise model beat both tabular and plain MLP models in all 464 finite-data 1D Ising combinations (median $18\times$ lower KL than tabular, $22\times$ lower than MLP). For example, at $`N = 10^5, T_0 = 0.5`$, heating to $T' = 1$ gave median KL $0.62$ (tabular), $0.16$ (MLP), and $0.0026$ (pairwise). Adding spin-flip and translation symmetry ($`Z_2 \times T`$) to the MLP closed most of that gap on 1D and won 11 of 18 cells on the $3 \times 3$ 2D lattice (pairwise won 12 of 18 on $4 \times 4$). However, when a 3-spin term broke spin-flip symmetry, spin-flip-invariant models got stuck at $\mathrm{KL} \approx \ln 2 \approx 0.69$ at low $T'$.
+- **Training on two temperatures rarely beats one good temperature.** Temperature-aware training on $(T_1, T_2)$ avoids terrible single-temperature choices, beating the worst single temperature in all 9 cases, but beat the best single temperature in only 1 of 9 cases (MLP) and 0 of 9 cases (pairwise). A single temperature near the specific-heat peak ($T \approx 0.83$ in 1D) maximizes Fisher information per sample.
 
-## Summary of results
+## Conclusion
 
-- **Model comparison (1D Ising, 464 finite-data cells):** The lightly smoothed pairwise model had lower median KL than both tabular and plain MLP models in all 464 combinations (median $18\times$ lower than tabular, $22\times$ lower than MLP). For example, at $`N = 10^5, T_0 = 0.5`$, heating to $`T' = 2 \cdot T_0 = 1`$ gave median KL $0.62$ (tabular), $0.16$ (MLP), and $0.0026$ (pairwise).
-- **Colder vs. hotter extrapolation:** In raw KL, colder extrapolation was worse in 41% (tabular), 37% (MLP), and 48% (pairwise) of paired runs (never worse at $`T_0 = 0.5`$, always worse at $`T_0 = 4`$). Measured relative to a uniform guess at $T'$, hotter extrapolation was worse in at least 98% of runs.
-- **Second-order theory check:** Below predicted KL $0.1$, $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ matched measured KL within $\pm 25\%$ in 85% of MLP runs (log-log $R^2 = 0.98$), 84% of pairwise runs ($R^2 = 0.92$), and 71% of tabular runs ($R^2 = 0.73$).
-- **Symmetry and 2D Ising:** Adding $`Z_2 \times T`$ symmetry to the MLP closed most of the gap with the pairwise model on 1D (beating it at cold $`T_0`$). On 2D lattices, $`\text{MLP} + Z_2 \times T`$ won 11 of 18 cells on $3 \times 3$, while the pairwise model won 12 of 18 cells on $4 \times 4$. When a 3-spin term broke spin-flip symmetry, spin-flip-invariant models hit a floor of $\mathrm{KL} \approx \ln 2 \approx 0.69$ at low $T'$.
-- **Two training temperatures:** Temperature-aware training on $(T_1, T_2)$ beat the best single temperature in only 1 of 9 cases for the MLP and 0 of 9 for the pairwise model, though it beat the worst single temperature in all 9 cases.
+The Boltzmann/softmax analogy only holds when the model captures the true energy differences of the states that matter at the new temperature $T'$. Generic models (tabular or plain MLPs) only learn what they see at $`T_0`$, so rescaling their logits fails whenever $T'$ shifts weight onto poorly sampled states. Building in the right physical structure or symmetry forces every training sample to constrain unseen states as well, turning learned logits into something much closer to a real physical energy, as long as those structural assumptions match the true system.
 
-For the full methodology, tables, all 9 figures, theoretical derivations, and references, see [**`REPORT.md`**](REPORT.md).
+For the full methodology, derivations, tables, all 9 figures, and references, see [**`REPORT.md`**](REPORT.md).
 
 ## Quickstart
 
@@ -36,14 +45,14 @@ python run_all.py
 
 ## Repository layout
 
-| Path | Description |
-| --- | --- |
-| [`REPORT.md`](REPORT.md) | Full research write-up, derivations, tables, and references |
-| [`core.py`](core.py) | Ising/box systems, tabular/MLP/pairwise models, and metrics |
-| [`sanity.py`](sanity.py) | 60 automated exactness and convergence checks |
-| [`run_experiments.py`](run_experiments.py) | Main experiments E1–E5, sensitivity, and box system |
-| [`run_symmetry.py`](run_symmetry.py) | Symmetry-invariant MLPs ($`Z_2, T, D_{10}`$) and 3/4-spin misspecification |
-| [`run_ising2d.py`](run_ising2d.py) | Exact $3 \times 3$ and $4 \times 4$ 2D Ising experiments |
-| [`make_figures.py`](make_figures.py) | Generates Figures 1–9 in `figures/` |
-| [`results/`](results/) | Saved CSV summaries from the full run |
-| [`LICENSE`](LICENSE) | MIT License |
+| Path                                       | Description                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| [`REPORT.md`](REPORT.md)                   | Full research write-up, derivations, tables, and references                |
+| [`core.py`](core.py)                       | Ising/box systems, tabular/MLP/pairwise models, and metrics                |
+| [`sanity.py`](sanity.py)                   | 60 automated exactness and convergence checks                              |
+| [`run_experiments.py`](run_experiments.py) | Main experiments E1–E5, sensitivity, and box system                        |
+| [`run_symmetry.py`](run_symmetry.py)       | Symmetry-invariant MLPs ($`Z_2, T, D_{10}`$) and 3/4-spin misspecification |
+| [`run_ising2d.py`](run_ising2d.py)         | Exact $3 \times 3$ and $4 \times 4$ 2D Ising experiments                   |
+| [`make_figures.py`](make_figures.py)       | Generates Figures 1–9 in `figures/`                                        |
+| [`results/`](results/)                     | Saved CSV summaries from the full run                                      |
+| [`LICENSE`](LICENSE)                       | MIT License                                                                |
