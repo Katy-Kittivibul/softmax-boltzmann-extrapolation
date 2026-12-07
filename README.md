@@ -15,6 +15,14 @@ _Median KL divergence against target temperature $T'$ for tabular, MLP, and pair
 - **Model structure and symmetry dominate:** A lightly smoothed pairwise Boltzmann machine beats tabular and plain MLP models at every finite-data grid point (median $18\times$ over tabular, $22\times$ over MLP). Adding spin-flip and translation symmetry ($`Z_2 \times T`$) to the MLP closes most of the gap, unless the true Hamiltonian breaks that symmetry (such as a 3-spin term).
 - **Two training temperatures rarely beat one well-chosen temperature:** Splitting the sample budget across two temperatures avoids bad single-temperature choices, but a single intermediate temperature near the specific-heat peak ($T \approx 0.83$ in 1D) maximizes Fisher information per sample.
 
+## Summary of results
+
+- **Model comparison (1D Ising, 464 finite-data cells):** The lightly smoothed pairwise model had lower median KL than both tabular and plain MLP models in all 464 combinations (median $18\times$ lower than tabular, $22\times$ lower than MLP). For example, at $`N = 10^5, T_0 = 0.5`$, heating to $`T' = 2 \cdot T_0 = 1`$ gave median KL $0.62$ (tabular), $0.16$ (MLP), and $0.0026$ (pairwise).
+- **Colder vs. hotter extrapolation:** In raw KL, colder extrapolation was worse in 41% (tabular), 37% (MLP), and 48% (pairwise) of paired runs (never worse at $`T_0 = 0.5`$, always worse at $`T_0 = 4`$). Measured relative to a uniform guess at $T'$, hotter extrapolation was worse in at least 98% of runs.
+- **Second-order theory check:** Below predicted KL $0.1$, $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ matched measured KL within $\pm 25\%$ in 85% of MLP runs (log-log $R^2 = 0.98$), 84% of pairwise runs ($R^2 = 0.92$), and 71% of tabular runs ($R^2 = 0.73$).
+- **Symmetry and 2D Ising:** Adding $`Z_2 \times T`$ symmetry to the MLP closed most of the gap with the pairwise model on 1D (beating it at cold $`T_0`$). On 2D lattices, $`\text{MLP} + Z_2 \times T`$ won 11 of 18 cells on $3 \times 3$, while the pairwise model won 12 of 18 cells on $4 \times 4$. When a 3-spin term broke spin-flip symmetry, spin-flip-invariant models hit a floor of $\mathrm{KL} \approx \ln 2 \approx 0.69$ at low $T'$.
+- **Two training temperatures:** Temperature-aware training on $(T_1, T_2)$ beat the best single temperature in only 1 of 9 cases for the MLP and 0 of 9 for the pairwise model, though it beat the worst single temperature in all 9 cases.
+
 For the full methodology, tables, all 9 figures, theoretical derivations, and references, see [**`REPORT.md`**](REPORT.md).
 
 ## Quickstart
