@@ -14,7 +14,13 @@ In practice, however, the two are different:
 - In physics, $E(s)$ is a **fixed, real property** of every state, even states we have never seen.
 - In machine learning, $\ell(s)$ is just a **learned guess** from finite data at $`T_0`$. Rare or unseen states barely affect training, so their logits can be far off.
 
-Knowing they are different on paper is not enough. We still need to know **how badly predictions break in practice, which direction breaks worse, and what actually fixes it**. To test this without sampling noise, we list every state exactly on small 1D and 2D Ising models (plus a particle-in-a-box system) and compare tabular, neural network (MLP), and physics-structured (pairwise) models.
+Knowing they are different on paper is not enough. We still need to know **how badly predictions break in practice, which direction breaks worse, and what actually fixes it**. To test this without sampling noise, we list every state exactly on small 1D and 2D Ising models (plus a particle-in-a-box system) and compare three models.
+
+## Models we tested
+
+- **Tabular (lookup table):** Gives every state its own separate logit based directly on how often it appeared in the samples (plus a small smoothing constant). It cannot generalize to states it has never seen.
+- **MLP (neural network):** A small neural network ($10 \to 32 \to 32 \to 1$ with `tanh` activations) that predicts a logit from the spin pattern. It can generalize across states, but has no built-in physics knowledge.
+- **Pairwise (physics-structured model):** Assigns one coupling weight $`J_{ij}`$ to every pair of spins, $`\ell_J(s) = \sum_{i \lt j} J_{ij}\sigma_i\sigma_j`$ (45 parameters in 1D). Every sample helps constrain all states at once, including unseen ones, and it automatically respects spin-flip symmetry.
 
 ![Model comparison](figures/fig6_model_comparison.png)
 
