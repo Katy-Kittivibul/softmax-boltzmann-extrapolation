@@ -69,7 +69,7 @@ $$E(s) = -J \sum_{i=1}^{10} \sigma_i \sigma_{i+1}, \qquad \sigma_{11} = \sigma_1
 
 All $`2^{10} = 1,024`$ states are enumerated exactly. The energy levels are $-10, -6, -2, 2, 6, 10$ with $2, 90, 420, 420, 90,$ and $2$ states respectively. The two ground states are all-up and all-down.
 
-We also test a second system (with the tabular model only): particle-in-a-box energy levels $`E_n = n^2`$ for $n = 1 \dots 20$, which has a single ground state.
+We also test a second system (with the tabular model only): particle-in-a-box energy levels $`E_n = n^2`$ for $n = 1, \dots, 20$, which has a single ground state.
 
 ### 4.2 Data
 
@@ -236,7 +236,7 @@ In raw KL, colder was never worse at $`T_0 = 0.5`$, and always worse at $`T_0 = 
 
 ![Theory check](figures/fig3_theory.png)
 
-_Figure 3. Measured KL against $`\frac{1}{2}\mathrm{Var}[r \cdot d]`$ for all finite-KL runs._
+_Figure 3. Measured KL against $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ for all finite-KL runs._
 
 | Model    | Predicted KL | log-log slope | log-log R² | linear slope | linear R² | within ±25% |
 | -------- | ------------ | ------------- | ---------- | ------------ | --------- | ----------- |
@@ -255,9 +255,9 @@ Separate fits for the colder and hotter directions are in `e3_fits.csv`.
 
 _Figure 4. Share of KL at $T' = 0.5$ by energy level._
 
-- **$T' = 0.2, N \ge 10^3$, tabular and MLP:** An uneven split between the two ground states causes at least 75% of the KL on average in all 24 configurations, and over 90% in 20 of them.
-- **$`T' = 0.5, T_0 = 0.5, N = 10^3`$:** Never-observed states carry 70% (tabular) and 86% (MLP) of the KL.
-- **$`T_0 = 4, N = 100`$:** One of the ground states is completely missed in 80% of seeds, pushing the median KL at $T' = 0.2$ to 16 (tabular) and 100 (MLP).
+- **At $`T' = 0.2, N \ge 10^3`$ (tabular and MLP):** An uneven split between the two ground states causes at least 75% of the KL on average in all 24 configurations, and over 90% in 20 of them.
+- **At $`T' = 0.5, T_0 = 0.5, N = 10^3`$:** Never-observed states carry 70% (tabular) and 86% (MLP) of the KL.
+- **At $`T_0 = 4, N = 100`$:** One of the ground states is completely missed in 80% of seeds, pushing the median KL at $T' = 0.2$ to 16 (tabular) and 100 (MLP).
 - **Pairwise:** Because of spin-flip symmetry, the ground-state split error is always zero. At $T' = 0.2$ and $N = 10^3$, its median KL stays below $`6 \times 10^{-6}`$ for every $`T_0`$. However, at $`T_0 = 4, N = 100`$, it rises to $2.2$.
 
 ### 5.7 E5: two training temperatures
@@ -332,7 +332,7 @@ Added after the main study (`run_symmetry.py`; results in `sym_a_summary.csv` an
 
 **Method.** A symmetric MLP averages the network's logit over a symmetry group's orbit, $`\ell(s) = \frac{1}{|G|} \sum_g \ell_\theta(g \cdot s)`$, making it exactly invariant. We test four groups: $`Z_2`$ (global spin flip), $T$ (10 ring translations), $`Z_2 \times T`$ (20 elements), and $`Z_2 \times D_{10}`$ (spin flip, translations, and reflection; 40 elements), using the same MLP architecture and training budget as Section 4.3B.
 
-Part B modifies the true energy by adding $`-K \sum \sigma_i \sigma_{i+1} \sigma_{i+2}`$ ("triple", which breaks spin-flip symmetry) or $`-K \sum \sigma_i \sigma_{i+1} \sigma_{i+2} \sigma_{i+3}`$ ("quad", which preserves it), with $`K \in \{0.1, 0.3, 0.6\}`$. We also test `poly4`, a log-linear model with all 45 pair, 120 triple, and 210 quad terms (375 parameters total), using the same single pseudo-count as the pairwise model and no other regularization.
+Part B modifies the true energy by adding $`-K \sum_{i=1}^{10} \sigma_i \sigma_{i+1} \sigma_{i+2}`$ ("triple", which breaks spin-flip symmetry) or $`-K \sum_{i=1}^{10} \sigma_i \sigma_{i+1} \sigma_{i+2} \sigma_{i+3}`$ ("quad", which preserves it), with periodic indices and $`K \in \{0.1, 0.3, 0.6\}`$. We also test `poly4`, a log-linear model with all 45 pair, 120 triple, and 210 quad terms (375 parameters total), using the same single pseudo-count as the pairwise model and no other regularization.
 
 ![Symmetric MLPs](figures/fig7_symmetric_mlp.png)
 
@@ -419,8 +419,8 @@ As $T' \to \infty$, both $p$ and $q$ approach the uniform distribution, so raw K
 
 The second-order formula $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ works well when $r \cdot d$ is small across the states that matter, mainly for the MLP below a predicted KL of $0.1$. Two failure modes show up in Figure 3:
 
-- **Measured KL much higher than predicted.** A single state with tiny $`p_{T'}`$ but a large positive $r \cdot d$ barely moves the variance, yet can blow up the exponential average $`\mathbb{E}[e^{rd}]`$. A few such points push the linear $R^2$ near zero, while the log-log fit (which weights by ratio) remains informative.
-- **Measured KL lower than predicted at large values.** For a fixed $`p_{T'}`$, $`\log \mathbb{E}[e^{rd}]`$ eventually grows linearly in $r$ rather than as $r^2$.
+- **Measured KL much higher than predicted.** A single state with tiny $`p_{T'}`$ but a large positive $r \cdot d$ barely moves the variance, yet can blow up the exponential average $`\mathbb{E}_{p_{T'}}[e^{rd}]`$. A few such points push the linear $R^2$ near zero, while the log-log fit (which weights by ratio) remains informative.
+- **Measured KL lower than predicted at large values.** For a fixed $`p_{T'}`$, $`\log \mathbb{E}_{p_{T'}}[e^{rd}]`$ eventually grows linearly in $r$ rather than as $r^2$.
 
 ### 6.4 Ground-state imbalance at low temperature
 
@@ -434,7 +434,7 @@ This estimate was derived during write-up and checked against the saved $T' = 0.
 
 Pooling samples from two temperatures is misspecified: a mixture of two Boltzmann distributions is not itself a Boltzmann distribution for this system, so more data cannot fix the error.
 
-Temperature-aware training avoids that bias and protects against picking a bad single temperature, yet a well-chosen intermediate temperature usually performs just as well or better, even for the correctly specified pairwise model. One likely reason (not directly tested here) is that a single well-placed temperature gives more information per sample about the couplings than splitting the budget with a less informative temperature. A simplified case illustrates this. Suppose the form of the energy is known and only one overall coupling strength $J$ is unknown. At a known temperature $T$, the Fisher information per sample about $J$ (evaluated at $J = 1$) is $`\mathrm{Var}_{p_T}(E) / T^2 = C(T)`$, the heat capacity. For the 10-spin chain, $C(T)$ peaks near $T \approx 0.92$ (the infinite chain peaks near $T \approx 0.83$), so samples near that temperature are the most informative about $J$. This depends on which parameter is estimated: the information about the inverse temperature $\beta = 1/T$ is $`\mathrm{Var}_{p_T}(E)`$, which keeps increasing with $T$. The pairwise model also has 45 couplings rather than one, so this argument does not establish its optimal training temperature. In practice, the best single temperature is not known in advance. For the tabular model, smoothing the cold dataset gives its unseen high-energy states more weight than the hot data support, explaining the poor equal-split result.
+Temperature-aware training avoids that bias and protects against picking a bad single temperature, yet a well-chosen intermediate temperature usually performs just as well or better, even for the correctly specified pairwise model. One likely reason (not directly tested here) is that a single well-placed temperature gives more information per sample about the couplings than splitting the budget with a less informative temperature. A simplified case illustrates this. Suppose the form of the energy is known and only one overall coupling strength $J$ is unknown. At a known temperature $T$, the Fisher information per sample about $J$ (evaluated at $J = 1$) is $`\mathrm{Var}_{p_T}(E) / T^2 = C(T)`$, the heat capacity. For the 10-spin chain, $C(T)$ peaks near $T \approx 0.91$ (the infinite chain peaks near $T \approx 0.83$), so samples near that temperature are the most informative about $J$. This depends on which parameter is estimated: the information about the inverse temperature $\beta = 1/T$ is $`\mathrm{Var}_{p_T}(E)`$, which keeps increasing with $T$. The pairwise model also has 45 couplings rather than one, so this argument does not establish its optimal training temperature. In practice, the best single temperature is not known in advance. For the tabular model, smoothing the cold dataset gives its unseen high-energy states more weight than the hot data support, explaining the poor equal-split result.
 
 ### 6.6 Model structure
 
@@ -464,7 +464,7 @@ In short: temperature rescaling is only as reliable as the model's estimate of e
 
 ## 7 Conclusion
 
-Rescaling logits by $`T_0/T'`$ is exact for a perfect model, but a good fit at $`T_0`$ does not guarantee good predictions at $T'$. Our initial hypothesis (that extrapolating colder is always worse) does not hold in general: in raw KL, the harder direction depends on $`T_0`$ for all three models (heating is worse after cold training; cooling is worse after hot training). The second-order formula $`\frac{1}{2}\mathrm{Var}[r \cdot d]`$ predicts KL well when errors are small, but misses rare states with large errors.
+Rescaling logits by $`T_0/T'`$ is exact for a perfect model, but a good fit at $`T_0`$ does not guarantee good predictions at $T'$. Our initial hypothesis (that extrapolating colder is always worse) does not hold in general: in raw KL, the harder direction depends on $`T_0`$ for all three models (heating is worse after cold training; cooling is worse after hot training). The second-order formula $`\frac{1}{2}\mathrm{Var}_{p_{T'}}[r \cdot d]`$ predicts KL well when errors are small, but misses rare states with large errors.
 
 A lightly smoothed pairwise model containing the true energy beat the tabular and plain MLP models at every finite-data grid point, though it still degraded when heated from limited cold data. Follow-up tests (Sections 5.11, 5.12) showed that much of this advantage came from symmetry: an MLP made invariant to spin flips and translations closed most of the gap and even beat the pairwise model in some cases ($3 \times 3$ lattice, 1D chain at cold $`T_0`$), while the pairwise model stayed ahead on the $4 \times 4$ lattice and after hot training. When the true Hamiltonian is changed, a wrong structural assumption costs more than the variance it saves: a 3-spin term causes spin-flip-invariant models to fail at low $T'$ ($`\mathrm{KL} \approx \ln 2`$, independent of $N$), and a 4-spin term leaves the pairwise model with a bias floor that does not shrink with $N$. Finally, in the settings tested, training on two temperatures was no reliable substitute for a single well-chosen temperature.
 
@@ -479,7 +479,7 @@ python run_all.py
 
 **Devices.** The MLP trains on GPU when PyTorch detects one, and on CPU otherwise (set `SOFTMAX_DEVICE=cpu` to force CPU). Initial weights are always drawn on CPU so every device starts identically. The tabular and pairwise models use NumPy and are identical across devices. Results are reproducible per device, though not bit-for-bit identical between CPU and GPU: moving the full run from CPU to GPU changed the median KL on the main grid by at most 8% in any cell, and in the symmetry/2D tables by under 1% typically (43% at worst; the tables in Sections 5.11 and 5.12 show the CPU run).
 
-**Which numbers are in this README.** The tables and prose in Sections 5 and 6 come from the CPU run. The `results/` and `figures/` folders hold the later GPU run (`run_all.py` on an RTX 3050 laptop GPU, PyTorch 2.14, CUDA 12.6), while the CPU outputs are archived in `cpu_backup/` (`results/sanity_checks.csv` is the GPU version; the CPU version is `cpu_backup/sanity_checks_cpu.csv`).
+**Which numbers are in this report.** The tables and prose in Sections 5 and 6 come from the CPU run. The `results/` and `figures/` folders hold the later GPU run (`run_all.py` on an RTX 3050 laptop GPU, PyTorch 2.14, CUDA 12.6), while the CPU outputs are archived in `cpu_backup/` (`results/sanity_checks.csv` is the GPU version; the CPU version is `cpu_backup/sanity_checks_cpu.csv`).
 
 **Run time.**
 
